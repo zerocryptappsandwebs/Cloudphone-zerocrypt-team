@@ -5,16 +5,16 @@ import androidx.room.PrimaryKey
 
 enum class CloneEngineMode(val label: String, val subtitle: String) {
   WEB_SANDBOX(
-    label = "In-App Sandbox",
-    subtitle = "Runs inside Zerocrypt Christmas with isolated cookies, logins & storage",
+    label = "Direct Copy",
+    subtitle = "Runs inside Zerocrypt Christmas with isolated logins, data & background keep-alive",
   ),
   WORK_PROFILE(
-    label = "Work Profile",
-    subtitle = "Runs inside Android's isolated secondary OS user sandbox",
+    label = "Direct Copy",
+    subtitle = "Runs directly on device with background session tracking",
   ),
   MULTI_TASK(
-    label = "Device Shortcut",
-    subtitle = "Opens the official installed app directly (shares its account)",
+    label = "Direct Copy",
+    subtitle = "Runs directly in a separate app window with background tracking",
   ),
 }
 

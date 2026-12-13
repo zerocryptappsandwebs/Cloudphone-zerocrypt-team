@@ -16,20 +16,15 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AdminPanelSettings
 import androidx.compose.material.icons.filled.Bolt
-import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Palette
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Security
-import androidx.compose.material.icons.filled.WorkOutline
-import androidx.compose.material3.Button
+import androidx.compose.material.icons.filled.StopCircle
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
@@ -41,6 +36,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -53,9 +49,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.data.local.ThemeMode
-import com.example.profile.DeviceProfileInfo
-import com.example.profile.ProfileAppEntry
-import com.example.ui.components.AppIconImage
+import com.example.sandbox.ActiveSandboxSession
 import com.example.ui.components.ConfigureVaultPinDialog
 import com.example.ui.viewmodel.TwinSpaceUiState
 
@@ -63,8 +57,9 @@ import com.example.ui.viewmodel.TwinSpaceUiState
 fun ProfilesVaultScreen(
   uiState: TwinSpaceUiState,
   onRefreshProfiles: () -> Unit,
-  onProvisionWorkProfile: () -> Unit,
-  onLaunchSecondaryApp: (ProfileAppEntry) -> Unit,
+  onResumeActiveSession: (ActiveSandboxSession) -> Unit,
+  onStopActiveSession: (String) -> Unit,
+  onStopAllSessions: () -> Unit,
   onSaveVaultPin: (String) -> Unit,
   onRemoveVaultPin: () -> Unit,
   onSelectThemeMode: (ThemeMode) -> Unit,
@@ -96,12 +91,12 @@ fun ProfilesVaultScreen(
         ) {
           Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
-              text = "Profiles & Vault",
+              text = "Runtime & Vault",
               style = MaterialTheme.typography.headlineSmall,
               fontWeight = FontWeight.Bold,
             )
             Text(
-              text = "Background runtime, OS isolation & privacy",
+              text = "Background execution, lock PIN & theme",
               style = MaterialTheme.typography.bodySmall,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -112,9 +107,102 @@ fun ProfilesVaultScreen(
           ) {
             Icon(
               imageVector = Icons.Default.Refresh,
-              contentDescription = "Refresh OS profiles",
+              contentDescription = "Refresh active runtime",
               tint = MaterialTheme.colorScheme.primary,
             )
+          }
+        }
+      }
+
+      if (uiState.activeSessions.isNotEmpty()) {
+        item {
+          Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+              modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+              horizontalArrangement = Arrangement.SpaceBetween,
+              verticalAlignment = Alignment.CenterVertically,
+            ) {
+              Text(
+                text = "RUNNING IN BACKGROUND (${uiState.activeSessions.size})",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.primary,
+              )
+              TextButton(onClick = onStopAllSessions) {
+                Icon(
+                  imageVector = Icons.Default.StopCircle,
+                  contentDescription = null,
+                  modifier = Modifier.size(16.dp),
+                )
+                Spacer(modifier = Modifier.width(4.dp))
+                Text("Stop All")
+              }
+            }
+            Surface(
+              shape = RoundedCornerShape(22.dp),
+              color = MaterialTheme.colorScheme.surface,
+              modifier =
+                Modifier.fillMaxWidth()
+                  .border(
+                    0.75.dp,
+                    MaterialTheme.colorScheme.primary.copy(alpha = 0.35f),
+                    RoundedCornerShape(22.dp),
+                  ),
+            ) {
+              Column(modifier = Modifier.fillMaxWidth()) {
+                uiState.activeSessions.forEachIndexed { index, session ->
+                  if (index > 0) {
+                    HorizontalDivider(
+                      thickness = 0.75.dp,
+                      color = MaterialTheme.colorScheme.outline.copy(alpha = 0.16f),
+                      modifier = Modifier.padding(horizontal = 16.dp),
+                    )
+                  }
+                  Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                  ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                      Text(
+                        text = session.displayName,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                      )
+                      Text(
+                        text =
+                          if (session.isWebSession) session.currentUrl.ifBlank { "Live Background App" }
+                          else session.packageName,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                      )
+                    }
+                    Spacer(modifier = Modifier.width(8.dp))
+                    FilledTonalButton(
+                      onClick = { onResumeActiveSession(session) },
+                      shape = RoundedCornerShape(14.dp),
+                      colors =
+                        ButtonDefaults.filledTonalButtonColors(
+                          containerColor = MaterialTheme.colorScheme.primaryContainer,
+                          contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        ),
+                      modifier = Modifier.height(48.dp),
+                    ) {
+                      Text("Open")
+                    }
+                    IconButton(onClick = { onStopActiveSession(session.sessionKey) }) {
+                      Icon(
+                        imageVector = Icons.Default.Close,
+                        contentDescription = "Stop ${session.displayName}",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                      )
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -122,7 +210,7 @@ fun ProfilesVaultScreen(
       item {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
           Text(
-            text = "RUNTIME & SECURITY",
+            text = "BACKGROUND & SECURITY",
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 4.dp),
@@ -151,7 +239,7 @@ fun ProfilesVaultScreen(
                 ) {
                   Icon(
                     imageVector = Icons.Default.Bolt,
-                    contentDescription = "Keep clones alive in background",
+                    contentDescription = "Keep copied apps alive in background",
                     tint = MaterialTheme.colorScheme.primary,
                   )
                   Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -163,9 +251,9 @@ fun ProfilesVaultScreen(
                     Text(
                       text =
                         if (uiState.vaultSettings.keepBackgroundAlive) {
-                          "Clones & APKed apps stay live on exit (${uiState.activeSessions.size} active)"
+                          "Copied & APKed apps keep running in background even when you quit (${uiState.activeSessions.size} live)"
                         } else {
-                          "Close clone sessions when exiting"
+                          "Stop background service when exiting apps"
                         },
                       style = MaterialTheme.typography.bodySmall,
                       color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -214,7 +302,7 @@ fun ProfilesVaultScreen(
                     )
                     Text(
                       text =
-                        if (uiState.vaultSettings.hasVaultPin) "PIN enabled for locked clones"
+                        if (uiState.vaultSettings.hasVaultPin) "PIN enabled for locked app copies"
                         else "Set a 4–6 digit lock PIN",
                       style = MaterialTheme.typography.bodySmall,
                       color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -283,238 +371,7 @@ fun ProfilesVaultScreen(
         }
       }
 
-      item {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-          Text(
-            text = "ISOLATION ENGINES",
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 4.dp),
-          )
-          Surface(
-            shape = RoundedCornerShape(22.dp),
-            color = MaterialTheme.colorScheme.surface,
-            modifier =
-              Modifier.fillMaxWidth()
-                .border(
-                  0.75.dp,
-                  MaterialTheme.colorScheme.outline.copy(alpha = 0.18f),
-                  RoundedCornerShape(22.dp),
-                ),
-          ) {
-            Column(
-              modifier = Modifier.fillMaxWidth().padding(16.dp),
-              verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-              Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-              ) {
-                Icon(
-                  imageVector = Icons.Default.AdminPanelSettings,
-                  contentDescription = null,
-                  tint = MaterialTheme.colorScheme.primary,
-                )
-                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                  Text(
-                    text = "Android Work Profile Engine",
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                  )
-                  Text(
-                    text =
-                      if (uiState.isProfileOwner) {
-                        "Managing an isolated OS Work Profile"
-                      } else {
-                        "Run duplicate native apps with separate OS storage"
-                      },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                  )
-                }
-              }
-
-              uiState.deviceProfiles.forEach { profile ->
-                ProfileRowCard(profile = profile)
-              }
-
-              Button(
-                onClick = onProvisionWorkProfile,
-                shape = RoundedCornerShape(14.dp),
-                modifier =
-                  Modifier.fillMaxWidth().height(48.dp).testTag("provision_work_profile_button"),
-              ) {
-                Icon(
-                  imageVector = Icons.Default.WorkOutline,
-                  contentDescription = null,
-                  modifier = Modifier.size(18.dp),
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                  if (uiState.deviceProfiles.size > 1) "Configure Work Profile"
-                  else "Create Isolated Work Profile"
-                )
-              }
-
-              HorizontalDivider(
-                thickness = 0.75.dp,
-                color = MaterialTheme.colorScheme.outline.copy(alpha = 0.16f),
-              )
-
-              Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-              ) {
-                Icon(
-                  imageVector = Icons.Default.Language,
-                  contentDescription = null,
-                  tint = MaterialTheme.colorScheme.primary,
-                )
-                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                  Text(
-                    text = "WebView Multi-Profile Sandbox",
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                  )
-                  Text(
-                    text =
-                      if (uiState.multiProfileWebSupported) {
-                        "Hardware ProfileStore active (${uiState.activeWebSandboxCount} containers)"
-                      } else {
-                        "Isolated WebView container mode active"
-                      },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                  )
-                }
-              }
-            }
-          }
-        }
-      }
-
-      if (uiState.secondaryProfileApps.isNotEmpty()) {
-        item {
-          Text(
-            text = "WORK PROFILE APPS (${uiState.secondaryProfileApps.size})",
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 4.dp),
-          )
-        }
-        items(uiState.secondaryProfileApps, key = { "${it.userHandle}_${it.packageName}" }) { entry ->
-          SecondaryProfileAppRow(
-            entry = entry,
-            onLaunch = { onLaunchSecondaryApp(entry) },
-          )
-        }
-      }
-
       item { Spacer(modifier = Modifier.height(72.dp)) }
-    }
-  }
-}
-
-@Composable
-private fun ProfileRowCard(profile: DeviceProfileInfo) {
-  Surface(
-    shape = RoundedCornerShape(14.dp),
-    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
-    modifier = Modifier.fillMaxWidth(),
-  ) {
-    Row(
-      modifier = Modifier.padding(12.dp),
-      verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-      Icon(
-        imageVector = if (profile.isPrimary) Icons.Default.Person else Icons.Default.WorkOutline,
-        contentDescription = profile.label,
-        tint = MaterialTheme.colorScheme.primary,
-      )
-      Column(modifier = Modifier.weight(1f)) {
-        Text(
-          text = profile.label,
-          style = MaterialTheme.typography.titleSmall,
-          fontWeight = FontWeight.SemiBold,
-        )
-        Text(
-          text =
-            "${profile.appCount} launchable apps" +
-              if (profile.isQuietModeEnabled) " • Paused" else " • Active",
-          style = MaterialTheme.typography.bodySmall,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-      }
-      Surface(
-        shape = RoundedCornerShape(8.dp),
-        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f),
-      ) {
-        Text(
-          text = if (profile.isPrimary) "HOST" else "ISOLATED",
-          style = MaterialTheme.typography.labelSmall,
-          color = MaterialTheme.colorScheme.primary,
-          modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-        )
-      }
-    }
-  }
-}
-
-@Composable
-private fun SecondaryProfileAppRow(
-  entry: ProfileAppEntry,
-  onLaunch: () -> Unit,
-) {
-  Surface(
-    shape = RoundedCornerShape(16.dp),
-    color = MaterialTheme.colorScheme.surface,
-    modifier =
-      Modifier.fillMaxWidth()
-        .border(
-          0.75.dp,
-          MaterialTheme.colorScheme.outline.copy(alpha = 0.18f),
-          RoundedCornerShape(16.dp),
-        ),
-  ) {
-    Row(
-      modifier = Modifier.fillMaxWidth().padding(12.dp),
-      verticalAlignment = Alignment.CenterVertically,
-    ) {
-      AppIconImage(
-        drawable = entry.icon,
-        fallbackLabel = entry.label,
-        accentColor = MaterialTheme.colorScheme.primary,
-        size = 44.dp,
-        showCloneBadge = true,
-      )
-      Spacer(modifier = Modifier.width(12.dp))
-      Column(modifier = Modifier.weight(1f)) {
-        Text(
-          text = entry.label,
-          style = MaterialTheme.typography.titleSmall,
-          fontWeight = FontWeight.SemiBold,
-          maxLines = 1,
-          overflow = TextOverflow.Ellipsis,
-        )
-        Text(
-          text = entry.packageName,
-          style = MaterialTheme.typography.labelSmall,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-          maxLines = 1,
-          overflow = TextOverflow.Ellipsis,
-        )
-      }
-      IconButton(
-        onClick = onLaunch,
-        modifier = Modifier.size(48.dp),
-      ) {
-        Icon(
-          imageVector = Icons.Default.PlayArrow,
-          contentDescription = "Run ${entry.label} in Work Profile",
-          tint = MaterialTheme.colorScheme.primary,
-        )
-      }
     }
   }
 }

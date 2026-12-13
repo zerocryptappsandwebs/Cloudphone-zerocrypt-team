@@ -310,6 +310,23 @@ class TwinSpaceViewModel(application: Application) : AndroidViewModel(applicatio
     internalState.update { it.copy(showSystemApps = show) }
   }
 
+  fun quickCopyAndRunApp(app: InstalledApp) {
+    viewModelScope.launch {
+      val keepAlive = uiState.value.vaultSettings.keepBackgroundAlive
+      when (val result = repository.createAndLaunchDirectCopy(app, keepAlive)) {
+        is CloneLaunchResult.Launched -> {
+          refreshEnvironment()
+          postMessage(result.message)
+        }
+        is CloneLaunchResult.NeedsWebUrl -> {
+          internalState.update { it.copy(pendingEditUrlFor = result.clone) }
+        }
+        is CloneLaunchResult.Failed -> postMessage(result.reason)
+        else -> Unit
+      }
+    }
+  }
+
   fun createCloneFromApp(
     app: InstalledApp,
     displayName: String,
@@ -332,7 +349,7 @@ class TwinSpaceViewModel(application: Application) : AndroidViewModel(applicatio
         isPinLocked = isPinLocked,
       )
       refreshEnvironment()
-      postMessage("Created clone \"$displayName\"")
+      postMessage("Created copy \"$displayName\"")
     }
   }
 
@@ -352,7 +369,7 @@ class TwinSpaceViewModel(application: Application) : AndroidViewModel(applicatio
         isPinLocked = isPinLocked,
       )
       refreshEnvironment()
-      postMessage("Created sandbox \"$displayName\"")
+      postMessage("Created copy \"$displayName\"")
     }
   }
 

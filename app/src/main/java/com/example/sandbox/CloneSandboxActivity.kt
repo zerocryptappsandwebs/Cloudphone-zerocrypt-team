@@ -75,7 +75,7 @@ class CloneSandboxActivity : ComponentActivity() {
 
     cloneId = intent.getLongExtra(EXTRA_CLONE_ID, System.currentTimeMillis())
     sessionKey = ActiveSandboxRegistry.sessionKeyForClone(cloneId)
-    val displayName = intent.getStringExtra(EXTRA_DISPLAY_NAME) ?: "Clone Sandbox"
+    val displayName = intent.getStringExtra(EXTRA_DISPLAY_NAME) ?: "App Twin"
     val initialUrl = intent.getStringExtra(EXTRA_TARGET_URL) ?: "https://example.com"
     val profileId = intent.getStringExtra(EXTRA_PROFILE_ID) ?: "twin_default"
     val accentHex = intent.getLongExtra(EXTRA_ACCENT_COLOR, 0xFFE63946)
@@ -237,7 +237,7 @@ private fun SandboxContainerScreen(
                 color = accentColor.copy(alpha = 0.16f),
               ) {
                 Text(
-                  text = if (multiProfileAttached) "ISOLATED" else "SANDBOX",
+                  text = if (multiProfileAttached) "DIRECT" else "COPY",
                   style = MaterialTheme.typography.labelSmall,
                   color = accentColor,
                   modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),

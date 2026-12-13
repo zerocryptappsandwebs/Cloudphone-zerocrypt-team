@@ -210,9 +210,9 @@ fun ApkInspectorSheet(
         Text(
           text =
             when {
-              isInstalled -> "Run Working App"
-              apk.hasBundledWebApp -> "Run Bundled App in Sandbox"
-              else -> "Install & Make Working"
+              isInstalled -> "Run App Directly"
+              apk.hasBundledWebApp -> "Run App Directly"
+              else -> "Install & Run App"
             }
         )
       }
@@ -234,7 +234,7 @@ fun ApkInspectorSheet(
             modifier = Modifier.size(18.dp),
           )
           Spacer(modifier = Modifier.width(6.dp))
-          Text("Add Clone")
+          Text("Add Copy")
         }
 
         if (!isInstalled && apk.hasBundledWebApp) {

@@ -96,7 +96,6 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.data.apk.ApkInstallBus
 import com.example.data.apk.ApkInstallEvent
-import com.example.data.local.CloneEngineMode
 import com.example.data.local.ImportedApkEntity
 import com.example.data.local.ThemeMode
 import com.example.ui.components.ApkInspectorSheet
@@ -129,21 +128,21 @@ private val TopDestinations =
   listOf(
     TopDestination(
       route = ClonesRoute,
-      label = "Clones",
+      label = "Copies",
       selectedIcon = Icons.Filled.Layers,
       unselectedIcon = Icons.Outlined.Layers,
       testTag = "nav_clones",
     ),
     TopDestination(
       route = AppsRoute,
-      label = "Apps",
+      label = "Catalog",
       selectedIcon = Icons.Filled.Apps,
       unselectedIcon = Icons.Outlined.Apps,
       testTag = "nav_apps",
     ),
     TopDestination(
       route = ProfilesRoute,
-      label = "Profiles",
+      label = "Vault",
       selectedIcon = Icons.Filled.Shield,
       unselectedIcon = Icons.Outlined.Shield,
       testTag = "nav_profiles",
@@ -356,26 +355,6 @@ fun TwinSpaceApp(
       }
     }
 
-    val workProfileLauncher =
-      rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-        viewModel.refreshEnvironment()
-      }
-
-    val launchWorkProfileProvisioner: () -> Unit = {
-      if (uiState.canProvisionWorkProfile) {
-        runCatching { workProfileLauncher.launch(viewModel.buildWorkProfileProvisionIntent()) }
-          .onFailure {
-            viewModel.postMessage(
-              "Managed Profile provisioning is unavailable on this device build."
-            )
-          }
-      } else {
-        viewModel.postMessage(
-          "Work Profile provisioning is not supported on this device/emulator configuration. Use In-App Sandbox."
-        )
-      }
-    }
-
     BackHandler(
       enabled =
         backStackEntry?.destination?.hasRoute(ClonesRoute::class) == true &&
@@ -477,7 +456,7 @@ fun TwinSpaceApp(
               ExtendedFloatingActionButton(
                 onClick = { activeCloneSheet = CloneSheetTarget.CustomWebSandbox },
                 icon = { Icon(Icons.Default.Add, contentDescription = null) },
-                text = { Text("New Clone", fontWeight = FontWeight.SemiBold) },
+                text = { Text("New Copy", fontWeight = FontWeight.SemiBold) },
                 shape = RoundedCornerShape(16.dp),
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary,
@@ -592,9 +571,7 @@ fun TwinSpaceApp(
                   onInspectApk = { apk -> inspectedApk = apk },
                   onRunOrInstallApk = viewModel::runOrInstallApk,
                   onUnpackInstalledApp = viewModel::unpackInstalledAppApk,
-                  onCloneInstalledApp = { app ->
-                    activeCloneSheet = CloneSheetTarget.FromInstalledApp(app)
-                  },
+                  onCloneInstalledApp = viewModel::quickCopyAndRunApp,
                   onCloneWebPreset = { preset ->
                     activeCloneSheet = CloneSheetTarget.FromWebPreset(preset)
                   },
@@ -608,8 +585,9 @@ fun TwinSpaceApp(
                 ProfilesVaultScreen(
                   uiState = uiState,
                   onRefreshProfiles = viewModel::refreshEnvironment,
-                  onProvisionWorkProfile = launchWorkProfileProvisioner,
-                  onLaunchSecondaryApp = viewModel::launchSecondaryProfileApp,
+                  onResumeActiveSession = viewModel::resumeActiveSession,
+                  onStopActiveSession = viewModel::stopActiveSession,
+                  onStopAllSessions = viewModel::stopAllActiveSessions,
                   onSaveVaultPin = viewModel::setVaultPin,
                   onRemoveVaultPin = { viewModel.setVaultPin("") },
                   onSelectThemeMode = viewModel::setThemeMode,
@@ -745,38 +723,6 @@ fun TwinSpaceApp(
         cloneName = lockedClone.displayName,
         onConfirmPin = viewModel::unlockAndLaunchClone,
         onDismiss = viewModel::dismissPinUnlock,
-      )
-    }
-
-    uiState.needsWorkProfileGuideFor?.let { clone ->
-      AlertDialog(
-        onDismissRequest = viewModel::dismissWorkProfileGuide,
-        title = { Text("Work Profile Required") },
-        text = {
-          Text(
-            "\"${clone.displayName}\" is set to Work Profile mode, which isn't active on this device yet.\n\nProvision an Android Work Profile, or switch this clone to In-App Sandbox."
-          )
-        },
-        confirmButton = {
-          Button(
-            onClick = {
-              viewModel.dismissWorkProfileGuide()
-              launchWorkProfileProvisioner()
-            }
-          ) {
-            Text("Setup Work Profile")
-          }
-        },
-        dismissButton = {
-          TextButton(
-            onClick = {
-              viewModel.dismissWorkProfileGuide()
-              viewModel.updateClone(clone.copy(engineMode = CloneEngineMode.WEB_SANDBOX.name))
-            }
-          ) {
-            Text("Use In-App Sandbox")
-          }
-        },
       )
     }
   }

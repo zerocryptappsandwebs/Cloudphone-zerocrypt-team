@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -23,10 +22,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.DesktopWindows
-import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.OpenInNew
-import androidx.compose.material.icons.filled.WorkOutline
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -34,7 +30,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -49,7 +44,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.data.device.InstalledApp
 import com.example.data.device.WebAppPreset
@@ -110,28 +104,15 @@ fun CreateCloneSheet(
 
   val initialName =
     when (target) {
-      is CloneSheetTarget.FromInstalledApp -> "${target.app.appName} • Work"
-      is CloneSheetTarget.FromWebPreset -> "${target.preset.name} • Alt"
+      is CloneSheetTarget.FromInstalledApp -> "${target.app.appName} Copy"
+      is CloneSheetTarget.FromWebPreset -> "${target.preset.name} Copy"
       CloneSheetTarget.CustomWebSandbox -> ""
       is CloneSheetTarget.EditClone -> target.clone.displayName
     }
 
-  val initialMode =
-    when (target) {
-      is CloneSheetTarget.FromInstalledApp ->
-        when {
-          !target.app.suggestedWebUrl.isNullOrBlank() -> CloneEngineMode.WEB_SANDBOX
-          hasSecondaryOsProfile -> CloneEngineMode.WORK_PROFILE
-          else -> CloneEngineMode.WEB_SANDBOX
-        }
-      is CloneSheetTarget.FromWebPreset -> CloneEngineMode.WEB_SANDBOX
-      CloneSheetTarget.CustomWebSandbox -> CloneEngineMode.WEB_SANDBOX
-      is CloneSheetTarget.EditClone -> target.clone.modeEnum
-    }
-
   val initialUrl =
     when (target) {
-      is CloneSheetTarget.FromInstalledApp -> target.app.suggestedWebUrl ?: "https://"
+      is CloneSheetTarget.FromInstalledApp -> target.app.suggestedWebUrl.orEmpty()
       is CloneSheetTarget.FromWebPreset -> target.preset.url
       CloneSheetTarget.CustomWebSandbox -> "https://"
       is CloneSheetTarget.EditClone -> target.clone.webUrl
@@ -164,7 +145,6 @@ fun CreateCloneSheet(
     }
 
   var displayName by remember(target) { mutableStateOf(initialName) }
-  var selectedMode by remember(target) { mutableStateOf(initialMode) }
   var webUrl by remember(target) { mutableStateOf(initialUrl) }
   var selectedTag by remember(target) { mutableStateOf(initialTag) }
   var selectedColor by remember(target) { mutableLongStateOf(initialColor) }
@@ -172,11 +152,25 @@ fun CreateCloneSheet(
   var pinLocked by remember(target) { mutableStateOf(initialLocked) }
 
   val isWebOnlyTarget =
-    target is CloneSheetTarget.FromWebPreset || target is CloneSheetTarget.CustomWebSandbox
+    target is CloneSheetTarget.FromWebPreset ||
+      target is CloneSheetTarget.CustomWebSandbox ||
+      (target is CloneSheetTarget.EditClone && target.clone.sourcePackageName.isBlank())
 
-  val normalizedUrl = WebSandboxManager.normalizeUrl(webUrl)
+  val normalizedUrl =
+    if (webUrl.isBlank() || webUrl.trim() == "https://") "" else WebSandboxManager.normalizeUrl(webUrl)
+
   val isUrlValid =
-    selectedMode != CloneEngineMode.WEB_SANDBOX || WebSandboxManager.isValidWebUrl(normalizedUrl)
+    if (isWebOnlyTarget) {
+      WebSandboxManager.isValidWebUrl(normalizedUrl)
+    } else {
+      normalizedUrl.isBlank() || WebSandboxManager.isValidWebUrl(normalizedUrl)
+    }
+
+  val resolvedMode =
+    if (normalizedUrl.isNotBlank()) CloneEngineMode.WEB_SANDBOX
+    else if (hasSecondaryOsProfile) CloneEngineMode.WORK_PROFILE
+    else CloneEngineMode.MULTI_TASK
+
   val canSave = displayName.trim().isNotEmpty() && isUrlValid
 
   ModalBottomSheet(
@@ -196,10 +190,10 @@ fun CreateCloneSheet(
       Text(
         text =
           when (target) {
-            is CloneSheetTarget.EditClone -> "Configure Clone"
-            CloneSheetTarget.CustomWebSandbox -> "New Isolated Web Clone"
-            is CloneSheetTarget.FromWebPreset -> "Clone ${target.preset.name}"
-            is CloneSheetTarget.FromInstalledApp -> "Clone ${target.app.appName}"
+            is CloneSheetTarget.EditClone -> "Configure App Copy"
+            CloneSheetTarget.CustomWebSandbox -> "New Direct App Link"
+            is CloneSheetTarget.FromWebPreset -> "Copy ${target.preset.name}"
+            is CloneSheetTarget.FromInstalledApp -> "Copy ${target.app.appName}"
           },
         style = MaterialTheme.typography.headlineSmall,
       )
@@ -207,108 +201,28 @@ fun CreateCloneSheet(
       OutlinedTextField(
         value = displayName,
         onValueChange = { displayName = it },
-        label = { Text("Clone Label") },
-        placeholder = { Text("e.g., Instagram • Business") },
+        label = { Text("Copy Name") },
+        placeholder = { Text("e.g., Instagram Copy") },
         singleLine = true,
+        shape = RoundedCornerShape(14.dp),
         modifier = Modifier.fillMaxWidth().testTag("clone_name_input"),
       )
 
-      if (!isWebOnlyTarget) {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-          Text(
-            text = "Execution Engine",
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-          )
-          CloneEngineMode.entries.forEach { mode ->
-            val selected = selectedMode == mode
-            val icon =
-              when (mode) {
-                CloneEngineMode.WEB_SANDBOX -> Icons.Default.Language
-                CloneEngineMode.WORK_PROFILE -> Icons.Default.WorkOutline
-                CloneEngineMode.MULTI_TASK -> Icons.Default.OpenInNew
-              }
-            val badgeNote =
-              when (mode) {
-                CloneEngineMode.WORK_PROFILE ->
-                  if (hasSecondaryOsProfile) "Native OS Isolation" else "Setup in Profiles"
-                CloneEngineMode.WEB_SANDBOX -> "Runs In-App"
-                CloneEngineMode.MULTI_TASK -> "Opens Official App"
-              }
-            Surface(
-              shape = RoundedCornerShape(14.dp),
-              color =
-                if (selected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
-                else MaterialTheme.colorScheme.surfaceVariant,
-              modifier =
-                Modifier.fillMaxWidth()
-                  .clip(RoundedCornerShape(14.dp))
-                  .border(
-                    width = if (selected) 1.5.dp else 1.dp,
-                    color =
-                      if (selected) MaterialTheme.colorScheme.primary
-                      else MaterialTheme.colorScheme.outline.copy(alpha = 0.4f),
-                    shape = RoundedCornerShape(14.dp),
-                  )
-                  .clickable { selectedMode = mode }
-                  .testTag("engine_mode_${mode.name.lowercase()}"),
-            ) {
-              Row(
-                modifier = Modifier.padding(12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-              ) {
-                Icon(
-                  imageVector = icon,
-                  contentDescription = mode.label,
-                  tint =
-                    if (selected) MaterialTheme.colorScheme.primary
-                    else MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Spacer(modifier = Modifier.width(12.dp))
-                Column(modifier = Modifier.weight(1f)) {
-                  Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                  ) {
-                    Text(
-                      text = mode.label,
-                      style = MaterialTheme.typography.titleSmall,
-                      fontWeight = FontWeight.SemiBold,
-                    )
-                    Text(
-                      text = badgeNote,
-                      style = MaterialTheme.typography.labelSmall,
-                      color =
-                        if (selected) MaterialTheme.colorScheme.primary
-                        else MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                  }
-                  Text(
-                    text = mode.subtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                  )
-                }
-              }
-            }
-          }
-        }
-      }
-
-      if (selectedMode == CloneEngineMode.WEB_SANDBOX) {
+      if (isWebOnlyTarget || normalizedUrl.isNotBlank()) {
         OutlinedTextField(
           value = webUrl,
           onValueChange = { webUrl = it },
-          label = { Text("Sandbox Web App URL") },
+          label = { Text("App URL") },
           placeholder = { Text("https://app.example.com") },
           singleLine = true,
+          shape = RoundedCornerShape(14.dp),
           isError = webUrl.isNotBlank() && !isUrlValid,
           supportingText = {
             Text(
               if (webUrl.isNotBlank() && !isUrlValid) {
                 "Enter a valid web address (e.g., https://discord.com/app)"
               } else {
-                "Runs in an isolated WebView profile with separate logins & storage"
+                "Runs directly inside Zerocrypt with background keep-alive"
               }
             )
           },
@@ -331,9 +245,9 @@ fun CreateCloneSheet(
               tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Column {
-              Text("Desktop User-Agent", style = MaterialTheme.typography.titleSmall)
+              Text("Desktop Layout", style = MaterialTheme.typography.titleSmall)
               Text(
-                "Recommended for WhatsApp Web, Discord & Notion",
+                "Use desktop view for WhatsApp, Discord & Notion",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
               )
@@ -349,7 +263,7 @@ fun CreateCloneSheet(
 
       Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
-          text = "Workspace Tag",
+          text = "Tag",
           style = MaterialTheme.typography.titleSmall,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -367,7 +281,7 @@ fun CreateCloneSheet(
 
       Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
-          text = "Badge Accent",
+          text = "Accent Color",
           style = MaterialTheme.typography.titleSmall,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -412,14 +326,14 @@ fun CreateCloneSheet(
         ) {
           Icon(
             imageVector = Icons.Default.Lock,
-            contentDescription = "Lock clone with PIN",
+            contentDescription = "Lock copy with PIN",
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
           )
           Column {
             Text("Require Vault PIN", style = MaterialTheme.typography.titleSmall)
             Text(
-              if (hasVaultPin) "Prompt for Vault PIN before launching"
-              else "Set a Vault PIN in Profiles tab to enforce lock",
+              if (hasVaultPin) "Prompt for PIN before opening"
+              else "Set a Vault PIN in Vault tab to enforce lock",
               style = MaterialTheme.typography.bodySmall,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -441,7 +355,7 @@ fun CreateCloneSheet(
               onSaveNewFromApp(
                 target.app,
                 displayName.trim(),
-                selectedMode,
+                resolvedMode,
                 selectedTag,
                 normalizedUrl,
                 selectedColor,
@@ -469,7 +383,7 @@ fun CreateCloneSheet(
               onSaveEditedClone(
                 target.clone.copy(
                   displayName = displayName.trim(),
-                  engineMode = selectedMode.name,
+                  engineMode = resolvedMode.name,
                   workspaceTag = selectedTag.name,
                   webUrl = normalizedUrl,
                   badgeColorHex = selectedColor,
@@ -481,10 +395,11 @@ fun CreateCloneSheet(
           onDismiss()
         },
         enabled = canSave,
+        shape = RoundedCornerShape(16.dp),
         modifier = Modifier.fillMaxWidth().height(52.dp).testTag("save_clone_button"),
       ) {
         Text(
-          text = if (target is CloneSheetTarget.EditClone) "Save Changes" else "Create Clone",
+          text = if (target is CloneSheetTarget.EditClone) "Save Changes" else "Create App Copy",
           style = MaterialTheme.typography.titleSmall,
         )
       }

@@ -243,7 +243,7 @@ private fun WorkspaceTopHeader(
           buildString {
             append("Cloud Twin Holiday")
             append(" • ")
-            append("$totalClones clones")
+            append("$totalClones copies")
             if (activeBackgroundCount > 0) append(" • $activeBackgroundCount live")
           },
         style = MaterialTheme.typography.bodySmall,
@@ -424,7 +424,7 @@ private fun EmptyWorkspaceCard(
       verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
       Text(
-        text = if (hasAnyClones) "No matching clones" else "Zerocrypt Christmas Edition",
+        text = if (hasAnyClones) "No matching app copies" else "Zerocrypt Christmas Edition",
         style = MaterialTheme.typography.titleLarge,
         fontWeight = FontWeight.Bold,
         textAlign = TextAlign.Center,
@@ -432,9 +432,9 @@ private fun EmptyWorkspaceCard(
       Text(
         text =
           if (hasAnyClones) {
-            "Try another workspace filter above or create a new clone."
+            "Try another filter above or copy another app."
           } else {
-            "Clone installed apps, drop .apk or .html files, or run festive background sandboxes."
+            "Copy apps directly, drop .apk or .html files, and keep them running even in the background."
           },
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -496,7 +496,7 @@ private fun EmptyWorkspaceCard(
           modifier = Modifier.size(18.dp),
         )
         Spacer(modifier = Modifier.width(6.dp))
-        Text("Web App")
+        Text("Add Link")
       }
     }
   }
@@ -653,7 +653,7 @@ private fun CloneInstanceCard(
           )
           if (clone.modeEnum == CloneEngineMode.WEB_SANDBOX) {
             DropdownMenuItem(
-              text = { Text("Clear Sandbox Data") },
+              text = { Text("Clear App Data") },
               leadingIcon = { Icon(Icons.Default.DeleteSweep, contentDescription = null) },
               onClick = {
                 menuExpanded = false
@@ -662,7 +662,7 @@ private fun CloneInstanceCard(
             )
           }
           DropdownMenuItem(
-            text = { Text("Delete Clone", color = MaterialTheme.colorScheme.error) },
+            text = { Text("Delete Copy", color = MaterialTheme.colorScheme.error) },
             leadingIcon = {
               Icon(
                 Icons.Default.DeleteOutline,

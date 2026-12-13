@@ -101,7 +101,7 @@ fun DeviceCatalogScreen(
                 fontWeight = FontWeight.Bold,
               )
               Text(
-                text = "Unload APKs, clone apps, or launch web sandboxes",
+                text = "Copy apps directly, unload APKs, and run in background",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
               )
@@ -179,7 +179,7 @@ fun DeviceCatalogScreen(
 
       item {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-          SectionHeaderLabel("INSTANT WEB SANDBOXES")
+          SectionHeaderLabel("QUICK CLOUD APPS")
           LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             item {
               CustomWebPresetCard(onClick = onCreateCustomWebClone)
@@ -197,7 +197,7 @@ fun DeviceCatalogScreen(
           horizontalArrangement = Arrangement.SpaceBetween,
           verticalAlignment = Alignment.CenterVertically,
         ) {
-          SectionHeaderLabel("DEVICE APPS (${uiState.filteredInstalledApps.size})")
+          SectionHeaderLabel("COPY INSTALLED APPS (${uiState.filteredInstalledApps.size})")
           FilterChip(
             selected = uiState.showSystemApps,
             onClick = { onToggleSystemApps(!uiState.showSystemApps) },
@@ -247,7 +247,7 @@ fun DeviceCatalogScreen(
               )
               Text(
                 text =
-                  "Clear your search, load an .apk file above, or launch an isolated Web Sandbox.",
+                  "Clear your search, load an .apk file above, or add a custom app link.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
               )
@@ -614,7 +614,7 @@ private fun InstalledAppRow(
           text =
             buildString {
               append("v${app.versionName}")
-              if (app.suggestedWebUrl != null) append(" • Sandbox Ready")
+              if (app.suggestedWebUrl != null) append(" • Direct In-App Copy")
               else if (app.isSystemApp) append(" • System")
             },
           style = MaterialTheme.typography.bodySmall,
@@ -653,7 +653,7 @@ private fun InstalledAppRow(
           modifier = Modifier.size(16.dp),
         )
         Spacer(modifier = Modifier.width(6.dp))
-        Text("Clone")
+        Text("Copy")
       }
     }
   }
