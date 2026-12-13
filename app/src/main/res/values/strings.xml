@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Zerocrypt Cloud Twin</string>
+    <string name="device_admin_label">Zerocrypt Profile Sandbox</string>
+    <string name="device_admin_description">Manages isolated Android Work Profile clones created inside Zerocrypt Cloud Twin.</string>
+</resources>

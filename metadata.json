@@ -1,0 +1,6 @@
+{
+  "name": "Zerocrypt Cloud Twin",
+  "description": "Zerocrypt Cloud Twin runs isolated app clones, unpacked APK bundles, and persistent background sandbox workspaces.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
