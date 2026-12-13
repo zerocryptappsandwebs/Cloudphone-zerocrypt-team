@@ -28,6 +28,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AcUnit
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.Close
@@ -225,13 +226,13 @@ private fun WorkspaceTopHeader(
   ) {
     Image(
       painter = painterResource(id = R.drawable.ic_launcher_zerocrypt),
-      contentDescription = "Zerocrypt Cloud Twin brand emblem",
+      contentDescription = "Zerocrypt Christmas brand emblem",
       contentScale = ContentScale.Crop,
       modifier = Modifier.size(44.dp).clip(RoundedCornerShape(13.dp)),
     )
     Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
       Text(
-        text = "Zerocrypt Cloud Twin",
+        text = "Zerocrypt Christmas",
         style = MaterialTheme.typography.titleLarge,
         fontWeight = FontWeight.Bold,
         maxLines = 1,
@@ -240,9 +241,9 @@ private fun WorkspaceTopHeader(
       Text(
         text =
           buildString {
-            append("$totalClones clones")
+            append("Cloud Twin Holiday")
             append(" • ")
-            append("$osProfileCount profiles")
+            append("$totalClones clones")
             if (activeBackgroundCount > 0) append(" • $activeBackgroundCount live")
           },
         style = MaterialTheme.typography.bodySmall,
@@ -259,23 +260,27 @@ private fun WorkspaceTopHeader(
       Row(
         modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(5.dp),
       ) {
-        Box(
-          modifier =
-            Modifier.size(7.dp)
-              .clip(CircleShape)
-              .background(MaterialTheme.colorScheme.primary)
+        Icon(
+          imageVector = Icons.Default.AcUnit,
+          contentDescription = null,
+          tint =
+            if (activeBackgroundCount > 0) MaterialTheme.colorScheme.primary
+            else MaterialTheme.colorScheme.secondary,
+          modifier = Modifier.size(13.dp),
         )
         Text(
           text =
             when {
               activeBackgroundCount > 0 -> "$activeBackgroundCount LIVE"
-              multiProfileWebSupported -> "ISOLATED"
-              else -> "READY"
+              multiProfileWebSupported -> "HOLIDAY"
+              else -> "WINTER"
             },
           style = MaterialTheme.typography.labelSmall,
-          color = MaterialTheme.colorScheme.primary,
+          color =
+            if (activeBackgroundCount > 0) MaterialTheme.colorScheme.primary
+            else MaterialTheme.colorScheme.secondary,
         )
       }
     }
@@ -410,16 +415,16 @@ private fun EmptyWorkspaceCard(
   ) {
     Image(
       painter = painterResource(id = R.drawable.img_zerocrypt_logo),
-      contentDescription = "Zerocrypt Cloud Twin Logo",
+      contentDescription = "Zerocrypt Christmas Logo",
       contentScale = ContentScale.Crop,
-      modifier = Modifier.size(124.dp).clip(RoundedCornerShape(26.dp)),
+      modifier = Modifier.size(128.dp).clip(RoundedCornerShape(26.dp)),
     )
     Column(
       horizontalAlignment = Alignment.CenterHorizontally,
       verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
       Text(
-        text = if (hasAnyClones) "No matching clones" else "Clean Isolated Workspace",
+        text = if (hasAnyClones) "No matching clones" else "Zerocrypt Christmas Edition",
         style = MaterialTheme.typography.titleLarge,
         fontWeight = FontWeight.Bold,
         textAlign = TextAlign.Center,
@@ -429,7 +434,7 @@ private fun EmptyWorkspaceCard(
           if (hasAnyClones) {
             "Try another workspace filter above or create a new clone."
           } else {
-            "Clone installed apps, drop .apk or .html files, or launch a persistent background sandbox."
+            "Clone installed apps, drop .apk or .html files, or run festive background sandboxes."
           },
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,

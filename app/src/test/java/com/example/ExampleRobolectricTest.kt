@@ -30,10 +30,10 @@ import org.robolectric.annotation.Config
 class ExampleRobolectricTest {
 
   @Test
-  fun `app name matches Zerocrypt Cloud Twin`() {
+  fun `app name matches Zerocrypt Christmas`() {
     val context = ApplicationProvider.getApplicationContext<Context>()
     val appName = context.getString(R.string.app_name)
-    assertEquals("Zerocrypt Cloud Twin", appName)
+    assertEquals("Zerocrypt Christmas", appName)
   }
 
   @Test

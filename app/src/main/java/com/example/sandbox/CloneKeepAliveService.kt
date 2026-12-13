@@ -127,7 +127,7 @@ class CloneKeepAliveService : Service() {
 
     return NotificationCompat.Builder(this, CHANNEL_ID)
       .setSmallIcon(R.drawable.ic_stat_zerocrypt)
-      .setContentTitle("Zerocrypt Cloud Twin • $count Running")
+      .setContentTitle("Zerocrypt Christmas • $count Running")
       .setContentText("$namesPreview active in background")
       .setContentIntent(resumePending)
       .setOngoing(true)

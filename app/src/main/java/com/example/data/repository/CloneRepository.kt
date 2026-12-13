@@ -178,7 +178,7 @@ class CloneRepository(
           )
         if (WebSandboxManager.launchCloneWindow(context, sandboxClone, keepBackgroundAlive)) {
           return ApkActionResult.LaunchedBundledSandbox(
-            "Running ${apk.appName} in Zerocrypt Cloud Twin"
+            "Running ${apk.appName} in Zerocrypt Christmas"
           )
         }
       }
@@ -362,7 +362,7 @@ class CloneRepository(
             if (keepBackgroundAlive) {
               "Running ${clone.displayName} (stays active in background)"
             } else {
-              "Running ${clone.displayName} in Zerocrypt Cloud Twin"
+              "Running ${clone.displayName} in Zerocrypt Christmas"
             }
           )
         } else {

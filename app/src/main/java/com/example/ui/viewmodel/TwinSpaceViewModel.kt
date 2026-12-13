@@ -167,7 +167,7 @@ class TwinSpaceViewModel(application: Application) : AndroidViewModel(applicatio
               is DroppedImportOutcome.HtmlSandboxLaunched -> {
                 refreshEnvironment()
                 if (outcome.launched) {
-                  postMessage("Running ${outcome.clone.displayName} in Zerocrypt Cloud Twin")
+                  postMessage("Running ${outcome.clone.displayName} in Zerocrypt Christmas")
                 } else {
                   postMessage("Saved ${outcome.clone.displayName} in Clones workspace")
                 }
@@ -202,7 +202,7 @@ class TwinSpaceViewModel(application: Application) : AndroidViewModel(applicatio
           displayName = hostLabel,
           rawUrl = normalized,
           workspaceTag = WorkspaceTag.WORK,
-          badgeColorHex = 0xFF22B8FFL,
+          badgeColorHex = 0xFFE63946L,
           desktopUserAgent = false,
           isPinLocked = false,
         )

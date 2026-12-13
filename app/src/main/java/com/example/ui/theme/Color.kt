@@ -2,49 +2,51 @@ package com.example.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Deep Abyssal Navy & Electric Blue Dark Palette (matched to Zerocrypt Cloud Twin logo)
-val ObsidianBg = Color(0xFF060D1A)
-val ObsidianSurface = Color(0xFF0B1528)
-val ObsidianSurfaceVariant = Color(0xFF10203A)
-val ObsidianSurfaceHigh = Color(0xFF172B4D)
-val ObsidianOutline = Color(0xFF213A66)
+// Festive Winter Midnight, Holly Crimson, Frost Blue & Evergreen Dark Palette
+val ObsidianBg = Color(0xFF070D17)
+val ObsidianSurface = Color(0xFF0D1726)
+val ObsidianSurfaceVariant = Color(0xFF132238)
+val ObsidianSurfaceHigh = Color(0xFF1A2D49)
+val ObsidianOutline = Color(0xFF284266)
 
-val CyanElectric = Color(0xFF22B8FF)
-val CyanOnPrimary = Color(0xFF032033)
-val CyanContainer = Color(0xFF0C3B66)
-val CyanOnContainer = Color(0xFFCBEFFF)
+val HollyRed = Color(0xFFE63946)
+val HollyOnPrimary = Color(0xFFFFFFFF)
+val HollyContainer = Color(0xFF4C1420)
+val HollyOnContainer = Color(0xFFFFD9DC)
 
-val CobaltBlue = Color(0xFF3B82F6)
-val CobaltOnSecondary = Color(0xFF061E47)
-val CobaltContainer = Color(0xFF17366E)
-val CobaltOnContainer = Color(0xFFDBEAFE)
+val FrostCyan = Color(0xFF22B8FF)
+val FrostOnSecondary = Color(0xFF032033)
+val FrostContainer = Color(0xFF0D385C)
+val FrostOnContainer = Color(0xFFCBEFFF)
 
-val AzureActive = Color(0xFF00D2FF)
-val AzureOnTertiary = Color(0xFF032736)
-val AzureContainer = Color(0xFF093E59)
-val AzureOnContainer = Color(0xFFC2F2FF)
+val PineEmerald = Color(0xFF10B981)
+val PineOnTertiary = Color(0xFF03261B)
+val PineContainer = Color(0xFF0A3B2D)
+val PineOnContainer = Color(0xFFC6F6E5)
 
-val SlateTextPrimary = Color(0xFFF0F6FF)
-val SlateTextSecondary = Color(0xFF8EA8CE)
+val StarGold = Color(0xFFFBBF24)
 
-// Clean Ice-Blue Light Palette
-val DaylightBg = Color(0xFFF1F6FE)
+val SlateTextPrimary = Color(0xFFF5F8FC)
+val SlateTextSecondary = Color(0xFF98B0CE)
+
+// Fresh Snowfall Light Palette
+val DaylightBg = Color(0xFFF5F8FC)
 val DaylightSurface = Color(0xFFFFFFFF)
-val DaylightSurfaceVariant = Color(0xFFE4EEF9)
-val DaylightSurfaceHigh = Color(0xFFD6E5F7)
-val DaylightOutline = Color(0xFFBFD4F0)
-val DaylightPrimary = Color(0xFF0284C7)
-val DaylightSecondary = Color(0xFF2563EB)
-val DaylightTertiary = Color(0xFF0EA5E9)
-val DaylightTextPrimary = Color(0xFF0A192F)
-val DaylightTextSecondary = Color(0xFF475E82)
+val DaylightSurfaceVariant = Color(0xFFEAF1F8)
+val DaylightSurfaceHigh = Color(0xFFDCE7F2)
+val DaylightOutline = Color(0xFFC8D9EA)
+val DaylightPrimary = Color(0xFFC81E2B)
+val DaylightSecondary = Color(0xFF0284C7)
+val DaylightTertiary = Color(0xFF0F766E)
+val DaylightTextPrimary = Color(0xFF0B1726)
+val DaylightTextSecondary = Color(0xFF4B627D)
 
 val CloneAccentPalette: List<Long> =
   listOf(
-    0xFF22B8FF, // Zerocrypt Cyan
-    0xFF3B82F6, // Cobalt Blue
-    0xFF0284C7, // Deep Azure
-    0xFF06B6D4, // Glacier Teal-Blue
-    0xFF60A5FA, // Sky Ice
-    0xFF6366F1, // Indigo Blue
+    0xFFE63946, // Holly Crimson
+    0xFF22B8FF, // Zerocrypt Frost Blue
+    0xFF10B981, // Evergreen Pine
+    0xFFFBBF24, // Starlight Gold
+    0xFF3B82F6, // Winter Cobalt
+    0xFFFB7185, // Candy Cane Rose
   )

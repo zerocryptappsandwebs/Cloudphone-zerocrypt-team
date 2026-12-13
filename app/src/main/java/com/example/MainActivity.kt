@@ -100,6 +100,7 @@ import com.example.data.local.CloneEngineMode
 import com.example.data.local.ImportedApkEntity
 import com.example.data.local.ThemeMode
 import com.example.ui.components.ApkInspectorSheet
+import com.example.ui.components.ChristmasSnowfallOverlay
 import com.example.ui.components.CloneSheetTarget
 import com.example.ui.components.CreateCloneSheet
 import com.example.ui.components.UnlockClonePinDialog
@@ -394,7 +395,7 @@ fun TwinSpaceApp(
       val editClone = uiState.pendingEditUrlFor ?: return@LaunchedEffect
       activeCloneSheet = CloneSheetTarget.EditClone(editClone)
       viewModel.postMessage(
-        "Enter the web URL to run ${editClone.displayName} inside Zerocrypt Cloud Twin"
+        "Enter the web URL to run ${editClone.displayName} inside Zerocrypt Christmas"
       )
       viewModel.clearPendingEditUrl()
     }
@@ -414,7 +415,8 @@ fun TwinSpaceApp(
       viewModel.clearSnackbar()
     }
 
-    val glowColor = MaterialTheme.colorScheme.primary.copy(alpha = if (isDark) 0.14f else 0.10f)
+    val crimsonGlow = MaterialTheme.colorScheme.primary.copy(alpha = if (isDark) 0.14f else 0.08f)
+    val frostGlow = MaterialTheme.colorScheme.secondary.copy(alpha = if (isDark) 0.12f else 0.08f)
     val navBarItemColors =
       NavigationBarItemDefaults.colors(
         selectedIconColor = MaterialTheme.colorScheme.primary,
@@ -440,16 +442,27 @@ fun TwinSpaceApp(
             drawCircle(
               brush =
                 Brush.radialGradient(
-                  colors = listOf(glowColor, Color.Transparent),
-                  center = Offset(size.width * 0.5f, size.height * 0.08f),
-                  radius = size.maxDimension * 0.65f,
+                  colors = listOf(crimsonGlow, Color.Transparent),
+                  center = Offset(size.width * 0.85f, size.height * 0.06f),
+                  radius = size.maxDimension * 0.55f,
                 ),
-              radius = size.maxDimension * 0.65f,
-              center = Offset(size.width * 0.5f, size.height * 0.08f),
+              radius = size.maxDimension * 0.55f,
+              center = Offset(size.width * 0.85f, size.height * 0.06f),
+            )
+            drawCircle(
+              brush =
+                Brush.radialGradient(
+                  colors = listOf(frostGlow, Color.Transparent),
+                  center = Offset(size.width * 0.18f, size.height * 0.14f),
+                  radius = size.maxDimension * 0.60f,
+                ),
+              radius = size.maxDimension * 0.60f,
+              center = Offset(size.width * 0.18f, size.height * 0.14f),
             )
           }
           .dragAndDropTarget(shouldStartDragAndDrop = { true }, target = dropTarget)
     ) {
+      ChristmasSnowfallOverlay(isDarkTheme = isDark)
       BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val useNavRail = maxWidth >= 600.dp
 
@@ -645,7 +658,7 @@ fun TwinSpaceApp(
                 Box(contentAlignment = Alignment.Center) {
                   Icon(
                     imageVector = Icons.Default.UploadFile,
-                    contentDescription = "Drop file to run in Zerocrypt Cloud Twin",
+                    contentDescription = "Drop file to run in Zerocrypt Christmas",
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(34.dp),
                   )
@@ -706,7 +719,7 @@ fun TwinSpaceApp(
         title = { Text("Allow App Installation") },
         text = {
           Text(
-            "To install a native unpacked APK onto your device, Android requires enabling \"Allow from this source\" for Zerocrypt Cloud Twin."
+            "To install a native unpacked APK onto your device, Android requires enabling \"Allow from this source\" for Zerocrypt Christmas."
           )
         },
         confirmButton = {

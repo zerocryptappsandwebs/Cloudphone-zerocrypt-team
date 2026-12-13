@@ -22,6 +22,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "Zerocrypt Cloud Twin"
+rootProject.name = "Zerocrypt Christmas"
 
 include(":app")

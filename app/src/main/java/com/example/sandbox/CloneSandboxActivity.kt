@@ -78,7 +78,7 @@ class CloneSandboxActivity : ComponentActivity() {
     val displayName = intent.getStringExtra(EXTRA_DISPLAY_NAME) ?: "Clone Sandbox"
     val initialUrl = intent.getStringExtra(EXTRA_TARGET_URL) ?: "https://example.com"
     val profileId = intent.getStringExtra(EXTRA_PROFILE_ID) ?: "twin_default"
-    val accentHex = intent.getLongExtra(EXTRA_ACCENT_COLOR, 0xFF22B8FF)
+    val accentHex = intent.getLongExtra(EXTRA_ACCENT_COLOR, 0xFFE63946)
     val initialDesktopMode = intent.getBooleanExtra(EXTRA_DESKTOP_MODE, false)
     keepAliveInBackground = intent.getBooleanExtra(EXTRA_KEEP_BACKGROUND_ALIVE, true)
 
